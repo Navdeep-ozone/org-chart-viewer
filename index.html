@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Organisation chart</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Sora:wght@600;700&display=swap">
+<style>
+*{box-sizing:border-box;min-width:0}
+:root{--navy:#002060;--gold:#ffc000;--red:#b3261e;--ink:#101a35;--soft:#56617c;--line:#d5dbe8;--wire:#8fa0c8;--pale:#f3f5fb;--head:"Sora","Segoe UI",Arial,sans-serif;--g:max(16px,calc((100% - 1320px)/2))}
+body{margin:0;background:#fff;color:var(--ink);font:16px/1.45 "Figtree","Segoe UI",Arial,sans-serif}
+h1,h2,h3,p{margin:0}h1,h2,h3{font-family:var(--head);line-height:1.12;letter-spacing:-.01em;word-spacing:.12em}
+button,input,select{font:inherit;color:inherit}button{cursor:pointer;border:0;background:none;padding:0}
+:focus-visible{outline:3px solid #e08a00;outline-offset:2px}[hidden]{display:none!important}
+.btn{min-height:44px;border-radius:22px;padding:8px 20px;background:var(--gold);color:var(--ink);font-weight:600;transition:transform .15s,box-shadow .15s}
+.btn:hover{transform:translateY(-1px);box-shadow:0 5px 14px #00206033}
+.btn.ghost{background:#fff;color:var(--navy);box-shadow:inset 0 0 0 1.5px var(--navy)}.btn.ghost:hover{background:var(--navy);color:#fff}
+.btn.sm{min-height:38px;padding:5px 16px;font-size:15px}
+#top{background:var(--navy) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='520' height='300' fill='none' stroke='%23ffffff' stroke-opacity='.075' stroke-width='3'%3E%3Crect x='200' y='20' width='120' height='50' rx='14'/%3E%3Cpath d='M260 70v30M80 140v-24q0-16 16-16h328q16 0 16 16v24M260 100v40'/%3E%3Crect x='20' y='140' width='120' height='50' rx='14'/%3E%3Crect x='200' y='140' width='120' height='50' rx='14'/%3E%3Crect x='380' y='140' width='120' height='50' rx='14'/%3E%3Cpath d='M80 190v50M260 190v50M440 190v50'/%3E%3C/svg%3E") right -40px top -10px no-repeat;color:#fff;padding:26px var(--g) 34px}
+.row1{display:flex;flex-wrap:wrap;gap:14px 20px;align-items:center}
+h1{font-size:clamp(30px,4vw,46px);font-weight:700;flex:1 1 320px}
+#q{border:0;border-radius:22px;min-height:44px;padding:8px 18px;width:min(100%,290px);background:#fff;color:var(--ink)}
+#status{font-size:15px;color:#cdd8f3;margin-top:8px}#status.bad{color:#ffd0c9}
+.tiles{display:grid;grid-template-columns:1.5fr repeat(5,minmax(0,1fr));gap:12px;margin-top:26px}
+.tile{background:#1b3873;border-radius:16px;padding:14px 16px;text-align:left;color:#fff;font-size:15px;line-height:1.25}
+.tile b{display:block;font:700 30px/1.15 var(--head);letter-spacing:-.03em;margin-bottom:3px;white-space:nowrap}
+.tile.main{background:var(--gold);color:var(--ink)}.tile.main b{font-size:36px}
+button.tile{transition:background .15s,transform .15s}button.tile:hover{background:#2c4b8c;transform:translateY(-2px)}
+button.tile small{display:block;font-size:13px;color:#ffdf80;margin-top:2px}button.tile[aria-pressed=true]{background:#fff;color:var(--navy)}button.tile[aria-pressed=true] small{color:var(--soft)}
+.tnote{font-size:14px;color:#cdd8f3;margin-top:12px}
+#demo{background:#fff3cc;padding:8px var(--g);font-weight:600;font-size:15px}
+#filters{position:sticky;top:0;z-index:20;background:#fff;border-bottom:1px solid var(--line);padding:12px var(--g);display:flex;flex-wrap:wrap;gap:10px;align-items:center}#filters:empty{display:none}
+.dd{position:relative}
+.dd>button,#sort{min-height:44px;border-radius:12px;border:1.5px solid var(--line);background:#fff;padding:6px 40px 6px 14px;text-align:left;font-size:15px;max-width:250px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;appearance:none}
+.dd>button::after,.sel::after{content:"";position:absolute;right:16px;top:17px;width:7px;height:7px;border:solid var(--navy);border-width:0 2px 2px 0;transform:rotate(45deg);pointer-events:none}
+.dd>button:hover,#sort:hover,.dd>button[aria-expanded=true]{border-color:var(--navy)}.dd>button.on{background:var(--navy);border-color:var(--navy);color:#fff}.dd>button.on::after{border-color:#fff}
+.dd strong{font-weight:600}.sel{position:relative;margin-left:auto}
+.menu{position:absolute;z-index:5;top:calc(100% + 6px);left:0;width:270px;max-height:min(60vh,430px);overflow:auto;background:#fff;border-radius:16px;box-shadow:0 14px 40px #00206038,0 0 0 1px var(--line);padding:8px}
+.menu label{display:flex;gap:11px;align-items:center;min-height:42px;padding:6px 10px;border-radius:10px;cursor:pointer;font-size:15px}.menu label:hover{background:var(--pale)}
+.menu input{width:19px;height:19px;accent-color:var(--navy);flex:none}.menu span{margin-left:auto;color:var(--soft);font-size:14px}
+main{padding:30px var(--g) 64px}
+.lead{display:grid;justify-items:center;margin-bottom:0}
+.wire{width:2px;height:28px;background:var(--wire)}
+.pc{display:flex;gap:11px;align-items:center;width:228px;background:#fff;border-radius:16px;padding:11px 13px;text-align:left;box-shadow:0 0 0 1.5px var(--line),0 3px 10px #00206012;line-height:1.25;transition:transform .16s,box-shadow .16s,opacity .16s;position:relative}
+.pc:hover{transform:translateY(-3px);box-shadow:0 0 0 2px var(--c,var(--navy)),0 10px 24px #0020602b}
+.pc b{display:block;font:600 15px/1.25 var(--head);word-spacing:.1em}.pc span span{display:block;font-size:14px;color:var(--soft)}.pc em{display:block;font-style:normal;font-size:13px;color:var(--c,var(--navy));font-weight:600;margin-top:2px}
+.av{flex:none;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:var(--c,var(--navy));color:#fff;font:600 15px var(--head)}
+.pc.boss{background:var(--c,var(--navy));color:#fff;box-shadow:0 8px 22px #00206033}.pc.boss span span,.pc.boss em{color:#fff}.pc.boss .av{background:#fff;color:var(--c,var(--navy))}
+.pc.vac{background:#fffaf0;box-shadow:none;outline:2px dashed #d69a00;outline-offset:-2px}.pc.vac .av{background:var(--gold);color:var(--ink)}.pc.vac em{color:#7a5600}
+.pc.dim{opacity:.32}.pc.hit,.pc.path{box-shadow:0 0 0 3px var(--gold),0 8px 22px #00206026}
+.lead .pc{width:min(100%,320px);padding:14px 18px}.lead .pc.ceo{background:var(--gold);color:var(--ink)}.lead .pc.ceo span span{color:var(--ink)}.lead .pc.ceo .av{background:var(--navy);color:#fff}.lead .pc b{font-size:18px}
+.bar{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;margin:0 0 20px}.bar h2{font-size:30px;margin-right:auto;display:flex;gap:12px;align-items:center}
+.rail{border-top:2px solid var(--wire);padding-top:18px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(272px,1fr));gap:18px;grid-auto-flow:dense}
+.ic{flex:none;width:44px;height:44px;border-radius:13px;background:var(--c);color:#fff;display:grid;place-items:center}.ic svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.dep{background:#fff;border-radius:20px;box-shadow:0 0 0 1px var(--line),0 5px 18px #00206012;padding:18px;display:flex;flex-direction:column;gap:14px;transition:box-shadow .18s,transform .18s}
+.dep:not(.wide):hover{transform:translateY(-3px);box-shadow:0 0 0 2px var(--c),0 14px 32px #00206026}
+.dh{display:flex;gap:12px;align-items:center;text-align:left}.dh h3{font-size:18px;font-weight:600}.dh p{font-size:14px;color:var(--soft)}.dh:hover h3{text-decoration:underline;text-decoration-color:var(--c);text-decoration-thickness:2px;text-underline-offset:3px}
+.ctc b{font:700 27px/1.1 var(--head);letter-spacing:-.03em}.ctc span{font-size:14px;color:var(--soft)}
+.share{height:8px;border-radius:4px;background:var(--pale);margin-top:8px;overflow:hidden}.share i{display:block;height:100%;border-radius:4px;background:var(--c)}
+.st{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.st div{background:var(--pale);border-radius:12px;padding:8px 11px;font-size:14px;color:var(--soft);line-height:1.2}.st b{display:block;font:600 18px/1.25 var(--head);color:var(--ink)}
+.st .v{background:var(--gold);color:var(--ink)}.st .o{background:var(--red);color:#fff}.st .o b{color:#fff}.st .t{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center}
+.dep .btn{margin-top:auto}
+.dep.wide{grid-column:1/-1}.dep.wide .st{grid-template-columns:repeat(5,minmax(0,1fr))}.dep.wide .st .t{grid-column:auto;display:block}.dep.wide .st .t b{display:block}.dep.wide .st div{display:flex;flex-direction:column-reverse}
+.dep.wide .btn.x{align-self:center;margin:0}
+.zoom{display:inline-flex;align-items:center;gap:4px;background:var(--pale);border-radius:22px;padding:3px;align-self:center;font-size:14px}.zoom button{width:38px;height:38px;border-radius:50%;font-size:20px;font-weight:600;color:var(--navy)}.zoom button:hover{background:var(--navy);color:#fff}.zoom output{min-width:46px;text-align:center}
+.scroll{overflow-x:auto;padding:10px 6px 26px;background:radial-gradient(#dfe5f2 1.2px,transparent 1.3px) 0 0/22px 22px;border-radius:18px}
+.tree,.tree ul{list-style:none;margin:0;padding:0;display:flex;justify-content:center}
+.tree{width:max-content;min-width:100%;padding:10px}
+.tree li{position:relative;display:flex;flex-direction:column;align-items:center;padding:0 10px}
+.tg{position:relative;z-index:2;margin-top:-9px;min-width:50px;height:28px;border-radius:14px;background:#fff;box-shadow:0 0 0 1.5px var(--c,var(--navy));color:var(--c,var(--navy));font:600 13px var(--head);padding:0 11px}.tg:hover{background:var(--c,var(--navy));color:#fff}.tg::before{content:"";position:absolute;inset:-8px}
+.tree ul{position:relative;padding-top:20px}
+.tree ul::before{content:"";position:absolute;top:0;left:calc(50% - 1px);height:20px;border-left:2px solid var(--wire)}
+.tree ul>li{padding-top:22px}
+.tree ul>li::before,.tree ul>li::after{content:"";position:absolute;top:0;height:22px;border:0 solid var(--wire);border-top-width:2px}
+.tree ul>li::before{left:0;right:calc(50% - 1px)}.tree ul>li::after{right:0;left:calc(50% - 1px);border-left-width:2px}
+.tree ul>li:first-child::before{display:none}.tree ul>li:first-child::after{border-top-left-radius:14px}
+.tree ul>li:last-child::after{display:none}.tree ul>li:last-child::before{border-right-width:2px;border-top-right-radius:14px}
+.tree ul>li:only-child::after{display:block;border-top-width:0;border-radius:0}.tree ul>li:only-child::before{display:none}
+.tree ul.stack{flex-direction:column;padding:4px 0 0 34px}.tree ul.stack::before{display:none}.tree ul.stack .pc{width:204px}
+.tree ul.stack>li{padding:12px 0 0;align-items:flex-start}
+.tree ul.stack>li::before{display:block;left:-18px;right:auto;top:0;width:18px;height:calc(50% + 6px);border-width:0 0 2px 2px;border-radius:0 0 0 12px}
+.tree ul.stack>li::after{display:block;left:-18px;right:auto;top:0;width:0;height:100%;border-width:0 0 0 2px;border-radius:0}
+.tree ul.stack>li:last-child::after{display:none}.tree ul.stack>li:first-child::before{top:-16px;height:calc(50% + 22px)}
+.noapp .st .ap,.noten .st .t{display:none}.noapp .st .ac{grid-column:1/-1}
+.tree ul.many{display:grid;grid-template-columns:repeat(4,204px);gap:10px;margin-top:20px;padding:14px;border:2px solid var(--wire);border-radius:20px;background:#fff}.tree ul.many::before{top:-22px}.tree ul.many>li{padding:0;align-items:stretch}.tree ul.many>li::before,.tree ul.many>li::after{display:none!important}.tree ul.many .pc{width:100%;height:100%}
+@media(max-width:620px){.tree ul.many{grid-template-columns:204px}}
+.dir{padding-bottom:34px}.dir h2{font-size:24px;margin-bottom:16px}.reps{display:grid;grid-template-columns:repeat(auto-fill,minmax(228px,1fr));gap:12px}.reps .pc{width:100%;border-left:5px solid var(--c)}
+.pc b{overflow-wrap:anywhere}.pc.unit{border:1.5px solid var(--c);box-shadow:none;background:var(--pale)}.pc.unit .ic{width:42px;height:42px}
+.tree ul.side{flex-direction:column;padding:6px 0 0 40px;align-self:flex-start}.tree ul.side::before{display:none}
+.tree ul.side>li{padding:14px 0 0;align-items:flex-start}.tree ul.side>li>.tg,.tree li:has(>ul.side)>.tg{margin-left:88px}.tree li:has(>ul.side){align-items:flex-start}
+.tree ul.side>li::before{display:block;left:-20px;right:auto;top:0;width:20px;height:46px;border-width:0 0 2px 2px;border-radius:0 0 0 12px}
+.tree ul.side>li::after{display:block;left:-20px;right:auto;top:0;width:0;height:100%;border-width:0 0 0 2px;border-radius:0}
+.tree ul.side>li:last-child::after{display:none}.tree ul.side>li:first-child::before{top:-18px;height:64px}
+.tree ul.side ul.many{margin-left:24px}.tree ul.side ul.many::before{left:90px}
+.note{font-size:15px;color:var(--soft);margin-top:20px}
+.empty{max-width:680px;margin:5vh auto}.empty h2{font-size:30px}.empty li{margin:8px 0}
+details{margin-top:28px;font-size:15px}summary{cursor:pointer;font-weight:600;min-height:32px}
+dialog{border:0;margin:0 0 0 auto;height:100dvh;max-height:none;width:min(94vw,430px);max-width:none;padding:0;color:var(--ink);background:#fff}dialog[open]{animation:slide .2s ease-out}dialog::backdrop{background:#00123a99}
+.ph{background:var(--c,var(--navy));color:#fff;padding:26px 24px 22px;display:flex;gap:16px;align-items:center}.ph .av{width:64px;height:64px;font-size:22px;background:#fff;color:var(--c,var(--navy))}.ph h2{font-size:24px}
+.pb{padding:20px 24px 30px}.pb h3{font-size:16px;margin:24px 0 10px}
+.big{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.big div{background:var(--pale);border-radius:14px;padding:12px 14px;font-size:14px;color:var(--soft)}.big b{display:block;font:700 21px/1.2 var(--head);color:var(--ink)}
+dl{display:grid;grid-template-columns:104px minmax(0,1fr);gap:9px;margin:20px 0 0;font-size:15px}dt{color:var(--soft)}dd{margin:0;overflow-wrap:anywhere}
+.chain{display:grid;gap:8px}.chain .pc{width:100%;padding:8px 12px}.chain .av{width:34px;height:34px;font-size:13px}
+@keyframes pop{from{opacity:0;transform:translateY(-6px)}}@keyframes slide{from{transform:translateX(60px);opacity:0}}@keyframes rise{from{opacity:0;transform:translateY(14px)}}
+.enter .dep,.enter .lead,.enter .tree{animation:rise .35s ease-out backwards;animation-delay:calc(var(--i,0)*35ms)}
+@media(max-width:1000px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.dep.wide .st{grid-template-columns:repeat(2,minmax(0,1fr))}.dep.wide .st .t{grid-column:1/-1}}
+@media(max-width:620px){#filters{position:static}.dd,.sel{flex:1 1 44%;margin:0}.dd>button,#sort{width:100%}.dd:nth-of-type(even) .menu{left:auto;right:0}.tile.main{grid-column:1/-1}.tile b{font-size:25px}.menu{width:min(270px,88vw)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media print{#filters,.btn,#q,#status,.zoom,details{display:none!important}*{print-color-adjust:exact;-webkit-print-color-adjust:exact}.dep{break-inside:avoid}}
+</style></head><body>
+<header id="top"><div class="row1"><h1 id="title">Our organisation</h1><input id="q" type="search" placeholder="Find a name or position" aria-label="Find a name or position"><button id="link" class="btn">Connect Excel</button></div><div id="status" role="status">No Excel file connected.</div><div id="tiles"></div></header>
+<div id="demo" hidden>Sample data: names, CTC and headcount on this page are not real.</div>
+<div id="filters"></div>
+<main id="main"></main>
+<dialog id="dlg" aria-label="Position details"></dialog>
+<script>
+{
+const FILE="org-structure.xlsx";   // read automatically when this page is on a website with the Excel beside it
+const EVERY=3000, WEB_EVERY=30000; // how often the Excel is checked, in milliseconds
+const $=i=>document.getElementById(i),esc=s=>String(s??"").replace(/[&<>"']/g,c=>"&#"+c.charCodeAt()+";");
+let P=[],APP=[],COMPANY="",issues=[],shut=new Set(),handle=null,seen="",timer=0,busy=false;
+
+/* ---------- Excel reader: .xlsx is a zip of XML. Nothing leaves this computer. ---------- */
+async function unzip(buf){
+  const v=new DataView(buf),u=new Uint8Array(buf),td=new TextDecoder();let e=buf.byteLength-22;
+  while(e>=0&&v.getUint32(e,true)!==0x06054b50)e--;
+  if(e<0)throw Error("This is not a readable .xlsx file. If it has a password, remove it or save a copy without one.");
+  let n=v.getUint16(e+10,true),p=v.getUint32(e+16,true);const m={};
+  while(n--){const nl=v.getUint16(p+28,true);m[td.decode(u.subarray(p+46,p+46+nl))]={z:v.getUint16(p+10,true),s:v.getUint32(p+20,true),o:v.getUint32(p+42,true)};p+=46+nl+v.getUint16(p+30,true)+v.getUint16(p+32,true)}
+  return async name=>{const f=m[name];if(!f)return null;const a=f.o+30+v.getUint16(f.o+26,true)+v.getUint16(f.o+28,true),d=u.subarray(a,a+f.s);
+    const t=f.z?await new Response(new Blob([d]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).text():td.decode(d);
+    return new DOMParser().parseFromString(t,"text/xml")}}
+const tags=(n,t)=>[...n.getElementsByTagNameNS("*",t)];
+const text=n=>tags(n,"t").filter(t=>t.parentNode.localName!=="rPh").map(t=>t.textContent).join("");
+async function sheets(buf){
+  const get=await unzip(buf),wb=await get("xl/workbook.xml"),rel=await get("xl/_rels/workbook.xml.rels"),ss=await get("xl/sharedStrings.xml");
+  if(!wb||!rel)throw Error("This is not an Excel workbook.");
+  const S=ss?tags(ss,"si").map(text):[],R={};tags(rel,"Relationship").forEach(r=>R[r.getAttribute("Id")]=r.getAttribute("Target"));
+  const out=[];
+  for(const s of tags(wb,"sheet")){
+    const id=[...s.attributes].find(a=>a.localName==="id"&&a.name.includes(":"))?.value,t=R[id];if(!t)continue;
+    const x=await get(t[0]==="/"?t.slice(1):"xl/"+t);if(!x)continue;
+    out.push(Object.assign(tags(x,"row").map(r=>{const o=[];let c=-1;for(const k of tags(r,"c")){const a=k.getAttribute("r");
+      if(a){c=0;for(const h of a.replace(/\d/g,""))c=c*26+h.charCodeAt()-64;c--}else c++;
+      const ty=k.getAttribute("t"),val=tags(k,"v")[0]?.textContent??"";
+      o[c]=(ty==="s"?S[+val]??"":ty==="inlineStr"?text(k):ty==="e"?"":val).trim()}return o}),{sheet:s.getAttribute("name")||""}))}
+  return out}
+
+/* ---------- Columns: these header names are all understood ---------- */
+const COL={id:/^(emp(loyee)?\s*)?(id|code|no\.?|number)$|^(position|emp(loyee)?)\s*(id|code|no\.?)$/i,
+ name:/^((emp(loyee)?|full|staff)\s*)?name$|^employee$|^name of (the )?employee$/i,
+ role:/^(designation|position|role|title|job\s*title|post)$/i,
+ dept:/^(department|dept\.?|function|department\s*name)$/i,
+ boss:/^l1$|^(reports?\s*to|reporting\s*(to|manager|head|officer)?|manager|supervisor|boss)(\s*(id|code|name))?$|^(rm|manager)\s*(id|code|name)$/i,
+ loc:/^(location|branch|plant|site|city)$/i,mail:/^e-?mail(\s*id)?$/i,phone:/^(phone|mobile|contact)(\s*(no\.?|number))?$/i,status:/^status$/i,sbu:/^(sbu|bu|(strategic )?business unit|division|vertical)$/i,doj:/^(date of joining|doj|joining date|date joined|hire date)$/i,ctc:/^((annual|total|current|yearly|monthly)\s*)?ctc\b/i};
+const APPR=/^(approved|sanctioned|budgeted)(\s*(headcount|manpower|strength|hc|positions?))?$/i;
+function approved(all){for(const rows of all)for(let h=0;h<Math.min(rows.length,15);h++){const H=rows[h]||[],f=r=>H.findIndex(c=>r.test(c||"")),d=f(COL.dept),a=f(APPR),s=f(COL.sbu);
+  if(d>=0&&a>=0&&f(COL.role)<0&&f(COL.name)<0)return rows.slice(h+1).filter(r=>r[d]&&r[a]!==""&&!isNaN(r[a])).map(r=>({dept:r[d],sbu:s>=0&&r[s]||"",n:+r[a]}))}return[]}
+function when(t){if(!t)return null;let d;if(/^\d+(\.\d+)?$/.test(t))d=new Date(1899,11,30+Math.floor(+t));else{const m=t.match(/^(\d{1,2})[-\/.](\d{1,2})[-\/.](\d{4})$/);d=m?new Date(+m[3],m[2]-1,+m[1]):new Date(t)}return isNaN(d)?null:d}
+const KEY=s=>String(s??"").toLowerCase().replace(/\s+/g," ").trim();
+/* optional setup sheets: "Setting | Value" rows, and a list that maps the departments used in the sheets to those shown here */
+function setup(all){
+  const c={set:{},direct:[],map:{},on:false};
+  for(const rows of all){const a=KEY((rows[0]||[])[0]);
+    if(a==="setting"){c.on=true;rows.slice(1).forEach(r=>{if(!r[0]||!r[1])return;KEY(r[0])==="direct to ceo"?c.direct.push(r[1]):c.set[KEY(r[0])]=r[1]})}
+    else if(/^department or person/.test(a)){c.on=true;rows.slice(1).forEach(r=>{if(r[0]&&r[1])c.map[KEY(r[0])]={dept:r[1],sbu:r[2]||r[0]}})}}
+  return c}
+const SHORT=/^(hod|gm|agm|ceo|cfo|coo|md|hr|it|csd|ppc|cnc|dgu|rg|qa|qc|ho)$/i;
+const tidy=t=>t.replace(/\s+/g," ").trim().split(" ").map(w=>SHORT.test(w)?w.toUpperCase():w===w.toUpperCase()||w===w.toLowerCase()?w.toLowerCase().replace(/(^|[.\-\/(])([a-z])/g,(x,a,b)=>a+b.toUpperCase()):w).join(" ");
+function people(all){
+  const got=[],cfg=setup(all),bad=[];
+  for(const rows of all)for(let h=0;h<Math.min(rows.length,15);h++){
+    const m={};(rows[h]||[]).forEach((c,i)=>{for(const k in COL)if(!(k in m)&&COL[k].test(c||"")){m[k]=i;break}});
+    if("dept"in m&&("role"in m||"name"in m)){got.push({rows,h,m});break}}
+  if(!got.length)throw Error("Could not find the headings. The sheet needs a Department column and a Name or Designation column.");
+  const L=got.flatMap(({rows,h,m})=>{
+    const l=rows.slice(h+1).map(r=>{const o={};for(const k in COL)o[k]=(k in m&&r[m[k]])||"";return o}).filter(o=>(o.name||o.role)&&!/^(grand )?total$/i.test(o.name));
+    const t=rows[h][m.ctc]||"",per=/month/i.test(t)||/^month/i.test(cfg.set["ctc period"]||"")?12:1,lakh=/lakh|lac/i.test(t),cr=/crore|\bcr\b/i.test(t);
+    l.forEach(o=>{const d=when(o.doj),c=o.ctc.replace(/[,\u20B9\s]/g,"");o.date=d;o.yrs=d?Math.max(0,(Date.now()-d)/31557600000):null;o.lakh=c&&!isNaN(c)?(lakh?+c:cr?c*100:c/1e5)*per:null;
+      if(got.length>1&&!("loc"in m))o.loc=/^ho$/i.test(rows.sheet)?"Head Office":rows.sheet});
+    return l});
+  if(cfg.on){
+    L.forEach(o=>{o.name=tidy(o.name);o.role=tidy(o.role).replace(/^Elctrician$/,"Electrician").replace(/^Assi /,"Assistant ").replace(/\boperator$/,"Operator");
+      const r=cfg.map[KEY(o.name)]||cfg.map[KEY(o.dept)];
+      if(r){o.sbu=o.sbu||r.sbu;o.dept=r.dept}
+      else if(!isTop(o.dept)){bad.push(o.dept?`${o.name||o.role}: "${o.dept}" is not in the Departments sheet, so it is shown as its own department.`:`${o.name||o.role} has no department.`);o.dept=tidy(o.dept)}
+      if(!o.role)o.role="Designation not given"});
+    const ceo=L.find(o=>/^(ceo|chief executive.*)$/i.test(o.role));
+    if(ceo)cfg.direct.forEach(n=>{const o=L.find(o=>KEY(o.name)===KEY(n));o?o.boss=ceo.name:bad.push(`Chart Setup: "${n}" (Direct to CEO) was not found.`)})}
+  const r=build(L,Object.assign({},...got.map(g=>g.m)));r.bad.unshift(...bad);return r}
+function build(L,m){
+  const bad=[],by={},nm={},key=s=>s.toLowerCase().replace(/\s+/g," ").trim();
+  L.forEach((o,i)=>{o.k="p"+i;o.kids=[];o.up=null;o.dept=o.dept||"No department";o.vac=/vacant|open/i.test(o.status)||/^(vacant|tbh|to be hired)$/i.test(o.name);
+    if(/^(left|exit|resigned|inactive)/i.test(o.status))o.gone=1});
+  L=L.filter(o=>!o.gone);
+  const d=new Map();L.forEach(o=>{const k=key(o.dept);d.has(k)?o.dept=d.get(k):d.set(k,o.dept)});
+  const label=o=>o.name||o.role;
+  L.forEach(o=>{if(o.doj&&!o.date)bad.push(`${label(o)}: joining date "${o.doj}" could not be read. Use DD-MM-YYYY.`);else if(o.date>Date.now())bad.push(`${label(o)}: the joining date is in the future.`);if(o.ctc&&o.lakh==null)bad.push(`${label(o)}: CTC "${o.ctc}" is not a number.`)});
+  L.forEach(o=>{if(o.id){const k=key(o.id);by[k]?bad.push(`ID ${o.id} is used more than once.`):by[k]=o}if(o.name)(nm[key(o.name)]??=[]).push(o)});
+  const chief=/\b(ceo|hod|head|incharge|in-charge|gm|manager|president|director|supervisor)\b/i,joint=[];
+  const find=(t,o)=>{const k=key(t);if(by[k])return[by[k]];if(nm[k])return nm[k];const w=k.split(" ");
+    let c=L.filter(x=>x!==o&&x.name&&w.every(y=>key(x.name).split(" ").includes(y)));if(c.length>1){const l=c.filter(x=>chief.test(x.role));if(l.length)c=l}return c};
+  L.forEach(o=>{if(!o.boss)return;const parts=o.boss.split("/").map(x=>x.trim()).filter(Boolean);if(parts.length>1)return joint.push([o,parts]);
+    const n=find(o.boss,o),b=n.length===1?n[0]:null;    if(b===o)return bad.push(`${label(o)} reports to themselves.`);
+    if(!b)return bad.push(n.length>1?`${label(o)}: more than one person is named "${o.boss}". Use the ID.`:`${label(o)}: "${o.boss}" in Reports To was not found.`);
+    for(let x=b;x;x=x.up)if(x===o)return bad.push(`${label(o)} and ${label(b)} report to each other in a loop.`);
+    o.up=b});
+  if(!("boss"in m)){bad.push("There is no Reports To column, so the first person in each department is shown as its head.");const f={};L.forEach(o=>f[o.dept]?o.up=f[o.dept]:f[o.dept]=o)}
+  joint.forEach(([o,parts])=>{const c=parts.map(p=>find(p,o)),l=c.filter(x=>x.length===1).map(x=>x[0]);
+    if(l.length<parts.length)bad.push(`${label(o)}: not every manager in "${o.boss}" was found.`);if(!l.length||l.includes(o))return;
+    if(l.length>1&&l.every(x=>x.up&&x.up===l[0].up)){o.up=l[0].up;o.lead=l;l.forEach(x=>(x.joint??=[]).push(o))}else o.up=l[0]});
+  L.forEach(o=>o.up?.kids.push(o));
+  return{L,bad}}
+
+/* ---------- Figures ---------- */
+const slug=s=>s.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")||"x";
+const isTop=n=>/^(board|management|top management|leadership|ceo|md|directors?)( office| of directors)?$/i.test(n);
+const isBoard=o=>/^board/i.test(o.dept),same=(a,b)=>a.trim().toLowerCase()===b.trim().toLowerCase();
+const BANDS=["Under 1 year","1 to 3 years","3 to 5 years","5 to 10 years","Over 10 years"];
+const band=o=>o.yrs==null?"":BANDS[o.yrs<1?0:o.yrs<3?1:o.yrs<5?2:o.yrs<10?3:4];
+const F={dept:new Set(),sbu:new Set(),ten:new Set(),loc:new Set()};
+const VAL={dept:o=>o.dept,sbu:o=>o.sbu,ten:band,loc:o=>o.loc};
+const hitF=(o,skip)=>Object.keys(F).every(k=>k===skip||!F[k].size||F[k].has(VAL[k](o)));
+const money=l=>l>=100?`₹${(l/100).toFixed(2)} Cr`:`₹${l.toFixed(1)} lakh`;
+const years=y=>y==null?"No dates":`${y.toFixed(1)} yrs`;
+function figures(list,dept){
+  const A=list.filter(o=>!o.vac&&o.name&&!isBoard(o)),T=A.filter(o=>o.yrs!=null),C=A.filter(o=>o.lakh!=null);
+  const r={act:A.length,ctc:C.reduce((s,o)=>s+o.lakh,0),noCtc:A.length-C.length,ten:T.length?T.reduce((s,o)=>s+o.yrs,0)/T.length:null,app:null,vac:null,over:null};
+  if(!APP.length||F.ten.size||F.loc.size)return r; // approved headcount exists only by department and SBU
+  const cell={};const at=(d,s)=>cell[(d+"|"+s).toLowerCase()]??={a:0,n:0};
+  const bySbu=APP.some(a=>a.sbu);
+  P.filter(o=>!isBoard(o)&&(!dept||same(o.dept,dept))&&hitF(o)&&APP.some(a=>same(a.dept,o.dept))).forEach(o=>{const c=at(o.dept,bySbu?o.sbu:"");if(!o.vac&&o.name)c.n++});
+  if(!bySbu&&APP.length&&F.sbu.size)return r;
+  APP.filter(a=>!/^board/i.test(a.dept)&&(!dept||same(a.dept,dept))&&(!F.dept.size||[...F.dept].some(d=>same(d,a.dept)))&&(!F.sbu.size||[...F.sbu].some(s=>same(s,a.sbu)))).forEach(a=>at(a.dept,a.sbu).a+=a.n);
+  r.app=r.vac=r.over=0;for(const c of Object.values(cell)){r.app+=c.a;r.vac+=Math.max(0,c.a-c.n);r.over+=Math.max(0,c.n-c.a)}
+  return r}
+const na=v=>v==null?(APP.length?"n/a":"Not set"):v;
+const team=o=>o.kids.flatMap(k=>[k,...team(k)]);
+
+/* ---------- Drawing ---------- */
+/* colour and icon for a department, picked from words in its name */
+const LOOK=[[/^csd$|customer/i,"#0a6f91","M4 14v-2a8 8 0 0116 0v2M4 14h3v5H4zM17 14h3v5h-3zM20 19c0 2-3 2-6 2"],
+[/^operations?$/i,"#8f5a00","M4 7h9M17 7h3M4 17h3M11 17h9M15 9a2 2 0 100-4 2 2 0 000 4M9 19a2 2 0 100-4 2 2 0 000 4"],
+[/project|admin|office/i,"#5d5348","M6 5h12v16H6zM9 3h6v4H9zM9 11h6M9 15h6"],
+[/sales|marketing|export/i,"#b4441a","M3 17l6-6 4 4 8-8M15 7h6v6"],
+[/scm|supply|purchase|logistic|warehouse|dispatch|driver|store/i,"#0b7269","M2 6h12v10H2zM14 10h4l4 4v2h-8M6 20a2 2 0 100-4 2 2 0 000 4M18 20a2 2 0 100-4 2 2 0 000 4"],
+[/audit/i,"#8a2b2b","M10.5 17a6.5 6.5 0 100-13 6.5 6.5 0 000 13M15.5 15.5L21 21M7.800 10.500l2 2 3.400-3.800"],
+[/manufactur|production|factory|plant|ppc|maintenance|fabricat/i,"#5b4bb7","M3 21V9l6 4V9l6 4V4h6v17zM8 17h2M14 17h2"],
+[/quality|security/i,"#2f7d32","M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6zM8.500 12l2.500 2.500 4.500-5"],
+[/account/i,"#1d5fbf","M5 3h14v18H5zM8 7h8M8 12h2M14 12h2M8 16h2M14 16h2"],
+[/financ|treasury/i,"#8f5a00","M7 4h10M7 8.500h10M7 4h2.500c6 0 6 9 0 9H7l7.500 8"],
+[/toughen|dgu|laminat|ceramic|edger|cnc|cutting|process|\brg\b/i,"#0a6f91","M12 3l9 5-9 5-9-5zM3 12l9 5 9-5M3 16l9 5 9-5"],
+[/human|^hr\b/i,"#b8336a","M9 11a4 4 0 100-8 4 4 0 000 8M2 21c0-4 3-7 7-7s7 3 7 7M16 3.500a4 4 0 010 7M18.500 14.500c2.200 1 3.500 3.300 3.500 6.500"],
+[/legal|secretar/i,"#5d5348","M12 3v18M7 21h10M4 7h16M4.500 7L2 14h5zM19.500 7L17 14h5z"],
+[/information|^it\b|technology/i,"#0a6f91","M3 4h18v12H3zM8 21h8M12 16v5"]];
+const look=n=>LOOK.find(l=>l[0].test(n))||[0,"#002060","M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"];
+const css=n=>`--c:${look(n)[1]}`,icon=n=>`<span class="ic" style="${css(n)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${look(n)[2]}"/></svg></span>`;
+const nameOf=o=>o.name||(o.vac?"Vacant":"Name to be added");
+const initials=o=>o.name?o.name.replace(/\(.*?\)/g,"").trim().split(/\s+/).filter((w,i,a)=>!i||i===a.length-1).map(w=>w[0]).join("").toUpperCase():o.vac?"+":"?";
+const active=()=>Object.values(F).some(s=>s.size);
+const teamLine=o=>{if(o.lead)return`<em>Led by ${esc(ledBy(o))}</em>`;if(o.joint)return`<em>Jointly leads ${people_(o.joint.length)}</em>`;if(!o.kids.length||isBoard(o))return"";const t=figures(team(o));return t.ten!=null?`<em>Team average ${years(t.ten)}</em>`:""};
+const person=(o,x="",em)=>`<button class="pc ${o.vac?"vac ":""}${x}${active()&&!isBoard(o)&&!hitF(o)?" dim":""}" style="${isTop(o.dept)?"--c:#002060":css(o.dept)}" data-p="${o.k}"><i class="av" style="font-style:normal" aria-hidden="true">${esc(initials(o))}</i><span><b>${esc(o.name||o.role)}</b><span>${esc(o.name?o.role:o.vac?"Vacant":"Name to be added")}</span>${em??teamLine(o)}</span></button>`;
+let only="",zoom=1,openDD="",sortBy="chart",lastView=null;
+const wide=new Set();let hit="";
+
+function tiles(f,pick){
+  const T=[["Total CTC a year",money(f.ctc),"main"],["Approved headcount",na(f.app)],["Actual headcount",f.act],["Vacancy",na(f.vac),"","vac",f.vac],["Over manpower",na(f.over),"","over",f.over],["Average tenure",years(f.ten)]];
+  $("tiles").innerHTML=`<div class="tiles">${T.map(t=>pick&&t[3]&&t[4]?`<button class="tile" data-only="${t[3]}" aria-pressed="${only===t[3]}"><b>${t[1]}</b>${t[0]}<small>${only===t[3]?"Show all departments":"See where"}</small></button>`:`<div class="tile ${t[2]||""}"><b>${t[1]}</b>${t[0]}</div>`).join("")}</div>${f.app==null&&!APP.length?`<p class="tnote">To show vacancy and over manpower, fill in the Approved Headcount sheet of the Excel.${f.ten==null?" To show tenure, add joining dates.":""}</p>`:f.app==null?`<p class="tnote">Approved headcount is set by department and SBU, so approved, vacancy and over manpower are not shown while a tenure or location filter is on.</p>`:""}${f.noCtc?`<p class="tnote">CTC is missing for ${f.noCtc} of these people.</p>`:""}`}
+
+function filters(cur){
+  if(!P.length){$("filters").innerHTML="";return}
+  const S=P.filter(o=>!isBoard(o)),uniq=k=>[...new Set(S.map(VAL[k]).filter(Boolean))],num=(k,v)=>S.filter(o=>!o.vac&&VAL[k](o)===v&&hitF(o,k)).length;
+  const G=[["dept","Department",uniq("dept").filter(n=>!isTop(n))],["sbu","SBU",uniq("sbu").sort()],["ten","Tenure",BANDS.filter(b=>uniq("ten").includes(b))],["loc","Location",uniq("loc").sort()]].filter(g=>g[2].length&&!(cur&&g[0]==="dept"));
+  $("filters").innerHTML=G.map(([k,t,v])=>{const s=F[k],on=s.size,open=openDD===k;
+    return`<div class="dd"><button id="dd-${k}" data-dd="${k}" class="${on?"on":""}" aria-expanded="${open}" aria-controls="mn-${k}"><strong>${t}:</strong> ${on===0?"All":on===1?esc([...s][0]):on+" selected"}</button>${open?`<div class="menu" id="mn-${k}" role="group" aria-label="${t}"><label><input type="checkbox" data-f="${k}" data-v="" ${on?"":"checked"}>All</label>${v.map(x=>`<label><input type="checkbox" data-f="${k}" data-v="${esc(x)}" ${s.has(x)?"checked":""}>${esc(x)}<span>${num(k,x)}</span></label>`).join("")}</div>`:""}</div>`}).join("")
+    +(active()||only?`<button class="btn sm ghost" data-clear="1">Clear filters</button>`:"")
+    +(cur?"":`<div class="sel"><select id="sort" aria-label="Sort departments">${[["chart","Sort: Excel order"],["ctc","Sort: highest CTC"],["act","Sort: largest team"],["vac","Sort: most vacancies"],["over","Sort: most over manpower"],["ten","Sort: longest tenure"]].map(s=>`<option value="${s[0]}" ${sortBy===s[0]?"selected":""}>${s[1]}</option>`).join("")}</select></div>`)}
+
+const zoomer=()=>`<div class="zoom" role="group" aria-label="Zoom the org tree"><button data-z="-1" aria-label="Zoom out">−</button><output>${Math.round(zoom*100)}%</output><button data-z="1" aria-label="Zoom in">+</button></div>`;
+const treeOf=n=>`<div class="scroll" tabindex="0" role="region" aria-label="${esc(n)} structure" style="${css(n)}"><ul class="tree" style="zoom:${zoom}">${(T=>T.roots.map(o=>branch(T,{o},1)).join(""))(forest(n))}</ul></div>`;
+/* one department as a tree. Managers from other departments are added so that every reporting line is visible. */
+function forest(n){
+  const M=new Set(P.filter(o=>o.dept===n)),S=new Set(M);
+  M.forEach(o=>{let x=o.up;if(!x||isTop(x.dept))return;S.add(x);const path=[];for(;x&&!isTop(x.dept);x=x.up){path.push(x);if(M.has(x)){path.forEach(p=>S.add(p));break}}});
+  return{n,M,S,roots:P.filter(o=>S.has(o)&&!S.has(o.up))}}
+const ledBy=o=>o.lead?o.lead.map(l=>l.name).join(", ").replace(/, ([^,]*)$/," and $1"):"";
+const unitKey=(o,k)=>`u:${o.id||o.name}:${k.sbu}:${ledBy(k)}`;
+/* the entries below one person. In a large team, workers without their own head are grouped by SBU. */
+function below(T,o){
+  const K=o.kids.filter(k=>T.S.has(k)),end=k=>!k.kids.some(x=>T.S.has(x)),out=[],U={};
+  const fit=k=>k.sbu&&k.sbu!==o.sbu&&end(k)&&!k.joint;
+  K.forEach(k=>{const y=unitKey(o,k);if(K.length>6&&fit(k)&&K.filter(x=>fit(x)&&unitKey(o,x)===y).length>1){if(!U[y])out.push(U[y]={key:y,unit:k.sbu,led:ledBy(k),list:[]});U[y].list.push(k)}else out.push({o:k})});
+  return out.length===1&&out[0].unit?K.map(k=>({o:k})):out}
+const subs=(T,e)=>e.unit?e.list.map(o=>({o})):below(T,e.o);
+const keysIn=(T,e)=>{const B=subs(T,e);return B.length?[[e.key||e.o.k,B.every(b=>!subs(T,b).length)],...B.flatMap(b=>keysIn(T,b))]:[]};
+const allKeys=n=>{const T=forest(n);return T.roots.flatMap(o=>keysIn(T,{o}))};
+const people_=n=>`${n} ${n===1?"person":"people"}`;
+function branch(T,e,first){
+  const B=subs(T,e),key=e.key||e.o.k,open=!shut.has(key),leaf=B.length>1&&B.every(b=>!subs(T,b).length);
+  if(leaf)B.sort((a,b)=>a.o.role.localeCompare(b.o.role)||a.o.name.localeCompare(b.o.name));
+  const card=e.unit?`<button class="pc unit${active()&&!e.list.some(o=>hitF(o))?" dim":""}" data-t="${esc(key)}" aria-expanded="${open}" style="${css(T.n)}">${icon(e.unit).replace(/style="[^"]*"/,"")}<span><b>${esc(e.unit)}</b><span>${people_(e.list.filter(o=>!o.vac).length)}</span>${e.led?`<em>Led by ${esc(e.led)}</em>`:""}</span></button>`
+    :person(e.o,(first?"boss ":"")+(hit===e.o.k?"hit":""),T.M.has(e.o)?undefined:`<em>From ${esc(e.o.dept)}</em>`);
+  return`<li>${card}${B.length?`<button class="tg" data-t="${esc(key)}" aria-expanded="${open}" aria-label="${open?"Hide":"Show"} the team of ${esc(e.unit||nameOf(e.o))}">${open?"\u2212":"+"} ${B.length}</button>${open?`<ul class="${leaf?(B.length>6?"many":"stack"):B.length>3?"side":""}">${B.map(b=>branch(T,b)).join("")}</ul>`:""}`:""}</li>`}
+/* the head of a department: whoever leads most of it, or the manager whose title or SBU names it */
+function headOf(n,M){
+  const S=new Set(M),R=M.filter(o=>!S.has(o.up)),size=o=>1+team(o).filter(x=>S.has(x)).length,w=n.toLowerCase().split(/\W+/)[0];
+  return R.find(o=>size(o)*2>=M.length)||R.find(o=>/\b(head|hod|gm|manager|president|director|incharge)\b/i.test(o.role)&&(o.role+" "+o.sbu).toLowerCase().includes(w))||null}
+function depCard(n,f,total,top,i){
+  const M=P.filter(o=>o.dept===n),H=headOf(n,M),ups=M.map(o=>o.up).filter(u=>u&&u.dept!==n),U=[...new Set(ups)].sort((a,b)=>ups.filter(u=>u===b).length-ups.filter(u=>u===a).length)[0],x=wide.has(n),share=total?f.ctc/total*100:0;
+  const via=H?.up&&top.length&&H.up!==top[top.length-1]?`<p>Reports to ${esc(H.up.name||H.up.role)}</p>`:"";
+  return`<article class="dep${x?" wide":""}" style="${css(n)};--i:${i}"><button class="dh" data-go="${esc(slug(n))}" title="Open ${esc(n)} on its own page">${icon(n)}<span><h3>${esc(n)}</h3><p>${H?esc(H.name||H.role):"Teams under "+esc(U?.name||U?.role||"no manager")}</p>${via}</span></button>
+<div class="ctc"><b>${money(f.ctc)}</b> <span>CTC, ${share.toFixed(0)}% of total</span><div class="share"><i style="width:${share}%"></i></div></div>
+<div class="st"><div class="ap"><b>${na(f.app)}</b>Approved</div><div class="ac"><b>${f.act}</b>Actual headcount</div><div class="ap ${f.vac?"v":""}"><b>${na(f.vac)}</b>Vacancy</div><div class="ap ${f.over?"o":""}"><b>${na(f.over)}</b>Over manpower</div><div class="t">Average tenure<b>${years(f.ten)}</b></div></div>
+<button class="btn sm x ${x?"":"ghost"}" data-x="${esc(n)}" aria-expanded="${x}" aria-label="${x?"Collapse":"Expand"} ${esc(n)}">${x?"Collapse":"Expand team"}</button>${x?zoomer()+treeOf(n):""}</article>`}
+
+/* the people who report straight to the CEO, labelled with the area each one leads */
+function direct(c){const K=(c?.kids||[]).filter(o=>!isTop(o.dept));if(!K.length)return"";
+  return`<section class="rail dir"><h2>${K.length} direct report${K.length===1?"":"s"}${c.name?" to "+esc(c.name):""}</h2><div class="reps">${K.map(o=>{const t=team(o).filter(x=>!x.vac&&x.name).length;return person(o,"",`<em>${esc(o.sbu&&P.every(x=>x.sbu!==o.sbu||x.dept===o.dept)?o.sbu:o.dept)}${t?", team of "+t:""}</em>`)}).join("")}</div></section>`}
+
+function draw(){
+  if(!P.length){filters();$("tiles").innerHTML="";return empty()}
+  $("demo").hidden=!P.some(o=>/@example\.com$/i.test(o.mail));
+  const q=$("q").value.trim().toLowerCase(),depts=[...new Set(P.map(o=>o.dept))].filter(n=>!isTop(n)),cur=depts.find(n=>slug(n)===location.hash.slice(1));
+  if(cur){F.dept.clear();only=""}
+  let h;const all=figures(P.filter(o=>hitF(o)));if(all.app==null)only="";
+  $("title").textContent=cur&&!q?cur:COMPANY||"Our organisation";document.title=COMPANY?COMPANY+" org chart":"Organisation chart";const noTen=!P.some(o=>o.yrs!=null);$("main").classList.toggle("noapp",!APP.length);$("main").classList.toggle("noten",noTen);
+  if(q){const f=P.filter(o=>hitF(o)&&(o.name+" "+o.role+" "+o.dept+" "+o.id).toLowerCase().includes(q));tiles(all);
+    h=`<div class="bar"><h2>${f.length} found</h2></div><div class="grid">${f.slice(0,200).map(o=>person(o,"",`<em>${esc(o.dept)}</em>`).replace(`data-p="${o.k}"`,`data-go="${esc(slug(o.dept))}" data-hit="${o.k}"`)).join("")}</div>`}
+  else if(cur){const M=P.filter(o=>o.dept===cur);tiles(figures(M.filter(o=>hitF(o)),cur));
+    h=`<div class="bar"><h2>${icon(cur)}Team structure</h2>${zoomer()}<button class="btn sm ghost" id="all">${allKeys(cur).some(k=>shut.has(k[0]))?"Open all teams":"Close all teams"}</button><button class="btn sm" data-go="">All departments</button></div>${treeOf(cur)}`}
+  else{let top=P.filter(o=>isTop(o.dept));if(!top.length)top=P.filter(o=>!o.up&&/\b(ceo|chief executive|managing director|chairman|md)\b/i.test(o.role));
+    const dep=o=>{let n=0;for(;o.up;o=o.up)n++;return n};top.sort((a,b)=>dep(a)-dep(b));tiles(all,1);
+    let show=depts.filter(n=>P.some(o=>o.dept===n&&hitF(o))).map(n=>[n,figures(P.filter(o=>o.dept===n&&hitF(o)),n)]);
+    if(only)show=show.filter(s=>s[1][only]);if(sortBy!=="chart")show.sort((a,b)=>(b[1][sortBy]??-1)-(a[1][sortBy]??-1));
+    h=`<div class="lead">${top.map((o,i)=>person(o,i===top.length-1?"boss ceo":"boss","")+'<i class="wire"></i>').join("")}</div>${direct(top[top.length-1])}<div class="rail"><div class="bar"><h2>${show.length} ${only?`department${show.length===1?"":"s"} with ${only==="vac"?"vacancies":"over manpower"}`:`department${show.length===1?"":"s"}`}</h2>${show.length?`<button class="btn sm ghost" id="xall">${show.every(s=>wide.has(s[0]))?"Collapse all":"Expand all"}</button>`:""}</div>${show.length?`<div class="grid">${show.map((s,i)=>depCard(s[0],s[1],all.ctc,top,i)).join("")}</div>`:"<p>No department matches these filters.</p>"}<p class="note">Totals include the CEO and leave out the Board. CTC counts people in position, not vacancies.</p></div>`}
+  filters(cur);
+  if(issues.length)h+=`<details><summary>${issues.length} ${issues.length>1?"things":"thing"} to correct in the Excel</summary><ul>${issues.slice(0,100).map(i=>`<li>${esc(i)}</li>`).join("")}</ul></details>`;
+  const view=(cur||"home")+!!q;$("main").classList.toggle("enter",view!==lastView);lastView=view;
+  $("main").innerHTML=h}
+
+function profile(o){
+  const tm=isBoard(o)?[]:team(o),tf=figures(tm),up=[];for(let x=o.up;x;x=x.up)up.unshift(x);
+  const plain=x=>person(x,"","").replace(" dim","");
+  const facts=[["Tenure",o.yrs==null?"":years(o.yrs)],["CTC a year",o.lakh==null?"":money(o.lakh)],["Whole team",tm.length?`${tf.act} ${tf.act===1?"person":"people"}`:""],["Team CTC",tm.length?money(tf.ctc):""]].filter(r=>r[1]);
+  const D=$("dlg");D.style.cssText=isTop(o.dept)?"":css(o.dept);
+  D.innerHTML=`<div class="ph"><i class="av" style="font-style:normal" aria-hidden="true">${esc(initials(o))}</i><div><h2>${esc(nameOf(o))}</h2><p>${esc(o.role)}</p></div></div><div class="pb">${facts.length?`<div class="big">${facts.map(r=>`<div><b>${esc(r[1])}</b>${r[0]}</div>`).join("")}</div>`:""}<dl>${[["Department",o.dept],["SBU",o.sbu],["Joined",o.date?o.date.toLocaleDateString("en-IN",{day:"numeric",month:"short",year:"numeric"}):""],["Led by",ledBy(o)],["Location",o.loc],["Email",o.mail],["Phone",o.phone],["Status",o.status],["ID",o.id],["Team tenure",tf.ten==null?"":`${years(tf.ten)} on average`]].filter(r=>r[1]).map(r=>`<dt>${r[0]}</dt><dd>${esc(r[1])}</dd>`).join("")}</dl>${up.length?`<h3>Reports up to</h3><div class="chain">${up.map(plain).join("")}</div>`:""}${o.kids.length?`<h3>Direct team</h3><div class="chain">${o.kids.map(plain).join("")}</div>`:""}<p style="margin-top:24px"><button class="btn" data-close="1">Close</button></p></div>`;
+  if(!D.open)D.showModal();D.scrollTop=0}
+function empty(){$("main").innerHTML=`<div class="empty"><h2>Connect your Excel file to see the chart</h2><ol><li>Select <b>Connect Excel</b> above and choose your org structure file (.xlsx).</li><li>Change the Excel and save it. This chart redraws by itself within a few seconds.</li><li>Next time, one click reconnects the same file.</li></ol><p>Headings the chart reads: ID, Name, Designation, Department, Reports To. SBU, Date of Joining, Annual CTC, Location, Email, Phone and Status are optional. A second sheet holds the approved headcount. Your file is only read, never changed or uploaded.</p></div>`}
+function say(t,bad){$("status").textContent=t;$("status").className=bad?"bad":""}
+
+/* ---------- Live link ---------- */
+async function load(file){
+  const all=await sheets(await file.arrayBuffer()),r=people(all);APP=approved(all);COMPANY=(all.flat().find(x=>/^company$/i.test(x[0]||""))||[])[1]||"";
+  const names=new Set(r.L.map(o=>o.dept.toLowerCase()));APP.forEach(a=>{if(!names.has(a.dept.toLowerCase()))r.bad.push(`Approved Headcount has "${a.dept}", which no one on the main sheet belongs to.`)});if(APP.length)[...new Set(r.L.map(o=>o.dept))].filter(n=>!isTop(n)&&!APP.some(a=>same(a.dept,n))).forEach(n=>r.bad.push(`Approved Headcount has no number for "${n}", so its vacancy and over manpower are not counted.`));const units=[...shut].filter(k=>k.startsWith("u:")),old=shut.size?new Set(P.filter(o=>shut.has(o.k)).map(o=>o.id||o.name+o.role)):null;
+  P=r.L;issues=r.bad;const first=!seenOnce;seenOnce=true;shut=new Set([...units,...(old?P.filter(o=>old.has(o.id||o.name+o.role)).map(o=>o.k):[])]);
+  if(first)[...new Set(P.map(o=>o.dept))].filter(n=>!isTop(n)&&P.filter(o=>o.dept===n).length>=20).forEach(n=>allKeys(n).forEach(k=>k[1]&&shut.add(k[0])));hit="";draw();
+  say(`Live from ${file.name}. Chart updated at ${new Date().toLocaleTimeString()}. Save the Excel to update it again.`)}
+async function check(){
+  if(busy||!handle)return;busy=true;
+  try{const f=await handle.getFile(),s=f.lastModified+":"+f.size;if(s!==seen){await load(f);seen=s}}
+  catch(e){say(e.name==="NotReadableError"||e.name==="NotFoundError"?"Waiting for Excel to finish saving, or the file was moved. Showing the last version.":e.message,1)}
+  busy=false}
+function watch(h){handle=h;seen="";clearInterval(timer);timer=setInterval(check,EVERY);$("link").textContent="Change Excel file";return check()}
+const db=(mode,fn)=>new Promise((ok,no)=>{const r=indexedDB.open("orgchart",1);r.onupgradeneeded=()=>r.result.createObjectStore("h");r.onerror=no;r.onsuccess=()=>{const q=fn(r.result.transaction("h",mode).objectStore("h"));q.onsuccess=()=>ok(q.result);q.onerror=no}});
+let saved=null,seenOnce=false;
+async function connect(){
+  try{
+    if(saved){const h=saved;saved=null;if(await h.requestPermission({mode:"read"})==="granted")return watch(h)}
+    if(!window.showOpenFilePicker)return say("Live linking needs Microsoft Edge or Google Chrome on a computer. Please open this page there.",1);
+    const[h]=await showOpenFilePicker({types:[{description:"Excel workbook",accept:{"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet":[".xlsx"],"application/vnd.ms-excel.sheet.macroEnabled.12":[".xlsm"]}}]});
+    db("readwrite",s=>s.put(h,"file")).catch(()=>{});await watch(h)
+  }catch(e){if(e.name!=="AbortError")say(e.message,1)}}
+const web={async getFile(){const r=await fetch(FILE,{cache:"no-cache"});if(!r.ok)throw Error("no file");const b=await r.arrayBuffer();
+  const d=[...new Uint8Array(await crypto.subtle.digest("SHA-1",b))].join("");return{name:FILE,lastModified:d,size:b.byteLength,arrayBuffer:async()=>b}}};
+async function start(){
+  draw();
+  if(location.protocol.startsWith("http")){try{await web.getFile();await watch(web);clearInterval(timer);timer=setInterval(check,WEB_EVERY);$("link").hidden=true;return}catch{}}
+  try{const h=await db("readonly",s=>s.get("file"));if(!h)return;
+    if(await h.queryPermission({mode:"read"})==="granted")return watch(h);
+    saved=h;$("link").textContent="Reconnect "+h.name;say("Select Reconnect to go live with "+h.name+" again.")}catch{}}
+
+$("link").onclick=connect;
+$("q").oninput=draw;
+addEventListener("hashchange",()=>{openDD="";draw();scrollTo(0,0)});
+const closeDD=focus=>{if(!openDD)return;const k=openDD;openDD="";draw();if(focus)$("dd-"+k)?.focus()};
+$("filters").onclick=e=>{const b=e.target.closest("button");if(!b)return;
+  if(b.dataset.clear){Object.values(F).forEach(s=>s.clear());only="";openDD="";draw()}
+  else if(b.dataset.dd){const k=b.dataset.dd;openDD=openDD===k?"":k;draw();$("dd-"+k)?.focus()}};
+$("filters").onchange=e=>{const t=e.target;if(t.id==="sort"){sortBy=t.value;draw();$("sort").focus();return}
+  const{f,v}=t.dataset,y=t.closest(".menu").scrollTop;if(!v)F[f].clear();else F[f].has(v)?F[f].delete(v):F[f].add(v);
+  draw();const m=$("mn-"+f);if(m){m.scrollTop=y;[...m.querySelectorAll("input")].find(c=>c.dataset.v===v)?.focus({preventScroll:true})}};
+document.addEventListener("pointerdown",e=>{if(openDD&&!e.target.closest(".dd"))setTimeout(()=>closeDD(),0)});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&openDD)closeDD(1)});
+$("tiles").onclick=e=>{const b=e.target.closest("[data-only]");if(!b)return;only=only===b.dataset.only?"":b.dataset.only;draw();document.querySelector(`[data-only="${b.dataset.only}"]`)?.focus()};
+$("dlg").onclick=e=>{const p=e.target.closest("[data-p]");if(p)profile(P.find(o=>o.k===p.dataset.p));else if(e.target===$("dlg")||e.target.closest("[data-close]"))$("dlg").close()};
+const trace=e=>{document.querySelectorAll(".path").forEach(x=>x.classList.remove("path"));const b=e.target.closest?.(".tree .pc");if(!b)return;
+  const t=b.closest(".tree");for(let x=P.find(o=>o.k===b.dataset.p);x;x=x.up)t.querySelector(`.pc[data-p="${x.k}"]`)?.classList.add("path")};
+$("main").addEventListener("pointerover",trace);$("main").addEventListener("focusin",trace);
+$("main").onclick=e=>{const b=e.target.closest("button");if(!b)return;const D=b.dataset,again=s=>$("main").querySelector(s)?.focus({preventScroll:true});
+  if(b.id==="all"){const K=allKeys(P.find(o=>slug(o.dept)===location.hash.slice(1)).dept).map(k=>k[0]),any=K.some(k=>shut.has(k));K.forEach(k=>any?shut.delete(k):shut.add(k));draw();again("#all")}
+  else if(b.id==="xall"){const n=[...document.querySelectorAll("[data-x]")].map(x=>x.dataset.x),all=n.every(x=>wide.has(x));n.forEach(x=>all?wide.delete(x):wide.add(x));draw();again("#xall")}
+  else if(D.x){wide.has(D.x)?wide.delete(D.x):wide.add(D.x);draw();const n=[...document.querySelectorAll("[data-x]")].find(x=>x.dataset.x===D.x);n?.focus({preventScroll:true});n?.closest(".dep").scrollIntoView({block:"nearest"})}
+  else if(D.z){zoom=Math.min(1.4,Math.max(.5,Math.round((zoom+D.z*.1)*10)/10));document.querySelectorAll(".tree").forEach(t=>t.style.zoom=zoom);document.querySelectorAll(".zoom output").forEach(o=>o.textContent=Math.round(zoom*100)+"%")}
+  else if("go"in D){$("q").value="";hit=D.hit||"";if(hit)for(let x=P.find(o=>o.k===hit);x;x=x.up){shut.delete(x.k);if(x.up)shut.delete(unitKey(x.up,x))}
+    if(location.hash.slice(1)===D.go)draw();else location.hash=D.go;setTimeout(()=>document.querySelector(".hit")?.scrollIntoView({block:"center",inline:"center"}),60)}
+  else if(D.t){shut.has(D.t)?shut.delete(D.t):shut.add(D.t);draw();again(`[data-t="${CSS.escape(D.t)}"]`)}
+  else if(D.p)profile(P.find(x=>x.k===D.p))};
+start();
+}
+</script></body></html>
